@@ -1,0 +1,317 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-midnight: var(--midnight);
+  --color-midnight-deep: var(--midnight-deep);
+  --color-parchment: var(--parchment);
+  --color-parchment-shade: var(--parchment-shade);
+  --color-velvet: var(--velvet);
+  --color-velvet-deep: var(--velvet-deep);
+  --color-pine: var(--pine);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-vinyl: var(--vinyl);
+  --font-display: "Berkshire Swash", "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-script: "Parisienne", "Cormorant Garamond", cursive;
+  --shadow-storybook: 0 24px 60px -24px oklch(0.12 0.04 258 / 0.75);
+  --shadow-glow: 0 0 28px 2px oklch(0.805 0.122 83.3 / 0.45);
+}
+
+/* Storybook palette: midnight blue, parchment cream, velvet red, vintage pine, glowing gold. */
+:root {
+  --radius: 0.75rem;
+  --midnight: oklch(0.251 0.047 257.9);
+  --midnight-deep: oklch(0.19 0.042 258);
+  --parchment: oklch(0.971 0.018 86.1);
+  --parchment-shade: oklch(0.925 0.035 84);
+  --velvet: oklch(0.481 0.163 18.1);
+  --velvet-deep: oklch(0.39 0.14 18);
+  --pine: oklch(0.367 0.047 167.7);
+  --gold: oklch(0.805 0.122 83.3);
+  --gold-soft: oklch(0.88 0.085 86);
+  --ink: oklch(0.27 0.045 258);
+  --ink-soft: oklch(0.43 0.04 258);
+  --vinyl: oklch(0.17 0.012 258);
+
+  --background: var(--midnight);
+  --foreground: var(--parchment);
+  --card: var(--parchment);
+  --card-foreground: var(--ink);
+  --popover: var(--parchment);
+  --popover-foreground: var(--ink);
+  --primary: var(--gold);
+  --primary-foreground: var(--midnight-deep);
+  --secondary: var(--pine);
+  --secondary-foreground: var(--parchment);
+  --muted: oklch(0.31 0.045 258);
+  --muted-foreground: oklch(0.84 0.03 86);
+  --accent: var(--velvet);
+  --accent-foreground: var(--parchment);
+  --destructive: var(--velvet);
+  --destructive-foreground: var(--parchment);
+  --border: oklch(0.805 0.122 83.3 / 0.28);
+  --input: oklch(0.805 0.122 83.3 / 0.28);
+  --ring: var(--gold);
+  --chart-1: var(--gold);
+  --chart-2: var(--velvet);
+  --chart-3: var(--pine);
+  --chart-4: var(--parchment);
+  --chart-5: var(--midnight);
+  --sidebar: var(--midnight-deep);
+  --sidebar-foreground: var(--parchment);
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: var(--midnight-deep);
+  --sidebar-accent: var(--pine);
+  --sidebar-accent-foreground: var(--parchment);
+  --sidebar-border: oklch(0.805 0.122 83.3 / 0.28);
+  --sidebar-ring: var(--gold);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+}
+
+/* Aged watercolor paper: soft blotches over parchment. */
+@utility paper {
+  background-color: var(--parchment);
+  background-image:
+    radial-gradient(ellipse at 12% 8%, oklch(0.925 0.035 84 / 0.9), transparent 45%),
+    radial-gradient(ellipse at 88% 92%, oklch(0.9 0.05 80 / 0.7), transparent 50%),
+    radial-gradient(ellipse at 70% 20%, oklch(0.985 0.012 90 / 0.9), transparent 40%);
+}
+
+/* Night sky wash for the dark chapters. */
+@utility night {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, oklch(0.33 0.06 258 / 0.9), transparent 60%),
+    radial-gradient(ellipse at 50% 100%, oklch(0.19 0.042 258), transparent 70%);
+}
+
+/* Lets a painted illustration melt into the page like a watercolor vignette. */
+@utility vignette {
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 82%, transparent 100%);
+}
+
+@utility vinyl-grooves {
+  background-color: var(--vinyl);
+  background-image:
+    repeating-radial-gradient(circle at 50% 50%, oklch(1 0 0 / 0.07) 0 1px, transparent 1px 4px),
+    conic-gradient(from 20deg, transparent 0 12%, oklch(1 0 0 / 0.14) 16%, transparent 22% 60%, oklch(1 0 0 / 0.1) 66%, transparent 72%);
+}
+
+/* Perforated postage-stamp edge: a grid of holes that only shows in the padding ring. */
+@utility stamp-edge {
+  background-image: radial-gradient(circle at 5px 5px, transparent 3px, var(--parchment-shade) 3.4px);
+  background-size: 10px 10px;
+  background-position: -5px -5px;
+  padding: 6px;
+}
+
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@utility backface-hidden {
+  backface-visibility: hidden;
+}
+
+@keyframes spin-record {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility spin-record {
+  animation: spin-record 3.2s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Fine film grain laid over the whole book, so flat colours read as printed paper. */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.13;
+}
+
+/* Air-mail border: red, cream and blue stripes around a postcard. */
+@utility airmail {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--velvet) 0 11px,
+    var(--parchment) 11px 22px,
+    var(--ink-soft) 22px 33px,
+    var(--parchment) 33px 44px
+  );
+  padding: 7px;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    rotate: -6deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+}
+
+/* Ornaments swing from their hook like a pendulum. */
+@utility sway {
+  transform-origin: 50% -30%;
+  animation: sway 3.8s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes float-note {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    rotate: -12deg;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    translate: 46px -120px;
+    rotate: 18deg;
+  }
+}
+
+@utility float-note {
+  opacity: 0;
+  animation: float-note 4.2s ease-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A chapter page sliding in from the side it was turned from. */
+@keyframes page-next {
+  from {
+    opacity: 0;
+    translate: 3.5rem 0;
+  }
+}
+
+@keyframes page-prev {
+  from {
+    opacity: 0;
+    translate: -3.5rem 0;
+  }
+}
+
+@utility page-next {
+  animation: page-next 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility page-prev {
+  animation: page-prev 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
