@@ -22,9 +22,113 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Parisienne&display=swap"
     />
+    <style>
+      /* Aviso de "app não montou" — ver script no fim do <body>.
+         Fica escondido quando o React monta normalmente. */
+      #aviso-dev {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f3e8d8;
+        color: #43281a;
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.55;
+      }
+      #aviso-dev[hidden] {
+        display: none;
+      }
+      #aviso-dev .cartao {
+        max-width: 34rem;
+        padding: 28px 30px;
+        border: 1px solid #c9a978;
+        border-radius: 14px;
+        background: #fffaf1;
+        box-shadow: 0 18px 40px -24px rgb(67 40 26 / 55%);
+      }
+      #aviso-dev h1 {
+        margin: 0 0 12px;
+        font-size: 1.35rem;
+      }
+      #aviso-dev p {
+        margin: 0 0 12px;
+      }
+      #aviso-dev ol {
+        margin: 0 0 12px;
+        padding-left: 1.25rem;
+      }
+      #aviso-dev code {
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: #efe1cb;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.92em;
+      }
+      #aviso-dev .dica {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #7a5a42;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+
+    <!--
+      Este projeto é compilado pelo Vite: o navegador não entende TSX nem os
+      imports de `src/`. Servidores de arquivo cru (VS Code "Live Server",
+      abrir o index.html com dois cliques, etc.) não conseguem montar o app e
+      a tela ficava em branco. O aviso abaixo aparece nesse caso.
+    -->
+    <div id="aviso-dev" hidden>
+      <div class="cartao">
+        <h1>O livro precisa do Vite para abrir</h1>
+        <p>
+          Esta página não foi montada porque os arquivos foram abertos crus
+          (sem compilação). Use uma das duas opções:
+        </p>
+        <ol>
+          <li>
+            <strong>Recomendado:</strong> no terminal, dentro desta pasta, rode
+            <code>npm run dev</code> e abra o endereço que aparecer
+            (<code>http://localhost:5173/</code>).
+          </li>
+          <li>
+            <strong>Com o Live Server do VS Code:</strong> rode
+            <code>npm run build:local</code> antes de clicar em
+            <em>Go Live</em>.
+          </li>
+        </ol>
+        <p class="dica">
+          Depois de editar algo, repita o comando e recarregue a página.
+        </p>
+      </div>
+    </div>
+
+    <script type="module" id="app-entry" src="/src/main.tsx"></script>
+    <script>
+      // Substitui a tela branca por uma explicação quando o app não monta,
+      // tanto se o módulo falhar ao carregar quanto se nada for renderizado.
+      (function () {
+        var aviso = document.getElementById("aviso-dev");
+        if (!aviso) return;
+
+        function mostrar() {
+          if (document.documentElement.dataset.app === "pronto") return;
+          var raiz = document.getElementById("root");
+          if (raiz && raiz.childElementCount > 0) return;
+          aviso.hidden = false;
+        }
+
+        var entrada = document.getElementById("app-entry");
+        if (entrada) entrada.addEventListener("error", mostrar);
+
+        window.addEventListener("load", function () {
+          window.setTimeout(mostrar, 1200);
+        });
+      })();
+    </script>
   </body>
 </html>

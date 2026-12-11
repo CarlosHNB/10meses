@@ -1,0 +1,8 @@
+{
+  // O "Go Live" (Live Server) serve arquivos crus: ele não compila TSX.
+  // Por isso apontamos o Live Server para o build local, gerado com
+  // `npm run build:local` (base "/", sem o prefixo /10meses/ do Pages).
+  "liveServer.settings.root": "/dist-local/",
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.donotShowInfoMsg": true
+}

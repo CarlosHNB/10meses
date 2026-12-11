@@ -1,0 +1,35 @@
+{
+  // Gera o build estático que o "Go Live" (Live Server) serve.
+  // Existe porque o Live Server entrega os arquivos como estão: ele não
+  // compila TSX, então servir `src/` direto deixa a página em branco.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Preparar Live Server (build local)",
+      "type": "shell",
+      "command": "npm run build:local",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "clear": true
+      },
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    },
+    {
+      // Use esta enquanto estiver editando: cada alteração em `src/` regenera
+      // `dist-local/` e o Live Server recarrega a página sozinho.
+      "label": "Live Server com atualização automática",
+      "type": "shell",
+      "command": "npm run watch:local",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}

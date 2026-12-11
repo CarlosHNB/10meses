@@ -106,9 +106,18 @@ export function Cover({
 
       <motion.div
         initial={false}
-        animate={{ scale: virada ? 0.93 : 1 }}
+        // Recuo por layout em vez de `scale`: encolher com transform faz o
+        // navegador rasterizar o texto e depois reduzi-lo, e a página da
+        // dedicatória fica borrada. Com inset a página é desenhada no tamanho
+        // final, sem resample.
+        animate={{
+          top: virada ? "3.5%" : "0%",
+          right: virada ? "3.5%" : "0%",
+          bottom: virada ? "3.5%" : "0%",
+          left: virada ? "3.5%" : "0%",
+        }}
         transition={{ duration: 0.7, ease }}
-        className="preserve-3d absolute inset-0"
+        className="preserve-3d absolute"
       >
         {/* Folha de rosto: the page under the cover, read and then turned. */}
         <motion.div

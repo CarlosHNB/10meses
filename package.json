@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:local": "vite build --base / --outDir dist-local",
+    "watch:local": "vite build --base / --outDir dist-local --watch",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",

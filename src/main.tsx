@@ -12,3 +12,8 @@ if (!container) {
 }
 
 createRoot(container).render(<RouterProvider router={router} />);
+
+// Avisa o `index.html` que o app montou (lá, isso esconde o cartão de erro que
+// explica como abrir o livro quando o Vite não está servindo a página).
+document.documentElement.dataset["app"] = "pronto";
+document.getElementById("aviso-dev")?.setAttribute("hidden", "");

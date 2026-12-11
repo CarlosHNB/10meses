@@ -34,75 +34,84 @@ export type Mes = {
   foto: string;
 };
 
+/**
+ * Os dez meses vão de março a dezembro: fevereiro é o marco zero (o dia em que
+ * a gente começou) e o primeiro mês só fecha em março, o décimo em dezembro.
+ */
 export const meses: Mes[] = [
   {
     numero: 1,
-    mes: "Fevereiro de 2026",
-    titulo: "Sob o céu da noite",
-    legenda: "Você pediu a selfie e eu nem estava pronto — no fim, a melhor da noite.",
+    mes: "Março de 2026",
+    titulo: "Onde tudo começou",
+    legenda:
+      "Tudo começou em fevereiro, no dia em que você segurou minha mão. De lá pra cá eu só quero somar meses com você.",
     foto: "/fotos/mes-01.jpg",
   },
   {
     numero: 2,
-    mes: "Março de 2026",
-    titulo: "Ela riu primeiro",
-    legenda: "Espelho do quarto, você olhando pra mim e rindo de uma piada que só você lembra.",
+    mes: "Abril de 2026",
+    titulo: "A vida tem sentido com você.",
+    legenda: "Desde que você chegou na minha vida, eu comecei a me sentir vivo de novo.",
     foto: "/fotos/mes-02.jpg",
   },
   {
     numero: 3,
-    mes: "Abril de 2026",
-    titulo: "Um espelho no caminho",
-    legenda: "Você sempre acha um espelho pra parar — e eu, com mochila nas costas, sempre acabo posando.",
+    mes: "Maio de 2026",
+    titulo: "A melhor dupla",
+    legenda:
+      "Obrigado por me proporcionar novas experiências, meu amor. Viver tudo com você é incrível.",
     foto: "/fotos/mes-03.jpg",
   },
   {
     numero: 4,
-    mes: "Maio de 2026",
-    titulo: "Dia de sol",
-    legenda: "Sol na cara, você de vestido florido e nenhum motivo pra sorrir assim. A gente sorriu.",
+    mes: "Junho de 2026",
+    titulo: "Você é a minha certeza",
+    legenda: "Desde o dia em que você chegou, eu tenho a certeza de que quero você para sempre.",
     foto: "/fotos/mes-04.jpg",
   },
   {
     numero: 5,
-    mes: "Junho de 2026",
-    titulo: "O espelho da praia",
-    legenda: "Praia, areia em tudo e você insistindo na foto. Ficou boa mesmo desse jeito.",
+    mes: "Julho de 2026",
+    titulo: "Combinandinhos",
+    legenda: "Você está em tudo o que é meu, e isso me deixa muito feliz, amor.",
     foto: "/fotos/mes-05.jpg",
   },
   {
     numero: 6,
-    mes: "Julho de 2026",
-    titulo: "Luz azul, você perto",
-    legenda: "Música alta e você colada em mim. A melhor parte da festa era não precisar falar nada.",
+    mes: "Agosto de 2026",
+    titulo: "O sorriso que me fortalece.",
+    legenda: "Quando tudo aperta, eu lembro de você sorrindo, e isso me dá forças, meu amor.",
     foto: "/fotos/mes-06.jpg",
   },
   {
     numero: 7,
-    mes: "Agosto de 2026",
-    titulo: "Sempre atrás de você",
-    legenda: "Você na frente sorrindo, eu atrás rindo junto. Faz meses que é assim — e eu não troco nada.",
+    mes: "Setembro de 2026",
+    titulo: "Sempre ao seu lado",
+    legenda: "Lado a lado, um passo de cada vez, e assim a gente chega longe.",
     foto: "/fotos/mes-07.jpg",
   },
   {
     numero: 8,
-    mes: "Setembro de 2026",
-    titulo: "Fim de tarde dourado",
-    legenda: "Mochila nas costas, sol caindo e você do meu lado. Se depender de mim, a gente fica ali.",
+    mes: "Outubro de 2026",
+    titulo: "Melhor com você",
+    legenda:
+      "Não precisa ser nada demais. Um dia comum do seu lado já é melhor do que qualquer dia sozinho.",
     foto: "/fotos/mes-08.jpg",
   },
   {
     numero: 9,
-    mes: "Outubro de 2026",
-    titulo: "Tão de perto",
-    legenda: "Foto tirada colado demais e mesmo assim é a minha favorita — porque tem você.",
+    mes: "Novembro de 2026",
+    titulo: "Mais um mês contigo",
+    legenda:
+      "Do início até agora o meu amor por você só aumentou. Do jeito que a gente é junto, eu não troco por nada.",
     foto: "/fotos/mes-09.jpg",
   },
   {
     numero: 10,
-    mes: "Novembro de 2026",
-    titulo: "Coberto de batom",
-    legenda: "Você me deu um monte de beijos antes da foto e mandou não limpar. Eu não limpei.",
+    mes: "Dezembro de 2026",
+    titulo: "Dez meses e o nosso primeiro Natal",
+    legenda:
+      "Fechamos dez meses e é o nosso primeiro Natal. Obrigado por tudo esse ano, meu amor. Que a gente tenha muitos outros, sempre assim, do seu lado.",
     foto: "/fotos/mes-10.jpg",
   },
 ];
@@ -150,56 +159,64 @@ export type Disco = {
   refrao: [inicio: string, fim: string];
 };
 
+
 export const discos: Disco[] = [
   {
     id: "cnco-1",
     artista: "CNCO",
-    musica: "Reggaetón Lento (Bailemos)",
-    dedicatoria: "Para dançar na sala, devagar, mesmo eu pisando no seu pé.",
+    musica: "Extraños",
+    dedicatoria:
+      "A gente começou como dois estranhos, mas hoje não consigo imaginar meus dias sem você.",
     arquivo: "/musicas/cnco-1.mp3",
-    refrao: ["0:45", "1:15"],
+    refrao: ["0:48", "1:21"],
   },
   {
     id: "cnco-2",
     artista: "CNCO",
-    musica: "Mamita",
-    dedicatoria: "Toca e eu já sei que você vai cantar junto, mais alto que a música.",
+    musica: "Tan Enamorados",
+    dedicatoria:
+      "Dez meses ao seu lado e eu continuo cada dia mais apaixonado por você.",
     arquivo: "/musicas/cnco-2.mp3",
-    refrao: ["0:45", "1:15"],
+    refrao: ["0:46", "1:15"],
   },
   {
     id: "cnco-3",
     artista: "CNCO",
-    musica: "Hey DJ",
-    dedicatoria: "A que a gente sempre pede para repetir.",
+    musica: "Mi Medicina",
+    dedicatoria:
+      "Você tem esse jeitinho de deixar meus dias melhores, mesmo sem perceber.",
     arquivo: "/musicas/cnco-3.mp3",
-    refrao: ["0:45", "1:15"],
+    refrao: ["0:10", "1:14"],
   },
   {
     id: "1d-1",
     artista: "One Direction",
     musica: "Little Things",
-    dedicatoria: "O jeito que você franze o nariz quando ri. É dessas coisas que eu gosto.",
+    dedicatoria:
+      "São suas pequenas manias, seus sorrisos e seus detalhes que me fazem amar você ainda mais.",
     arquivo: "/musicas/1d-1.mp3",
-    refrao: ["0:45", "1:15"],
+    refrao: ["0:53", "1:16"],
   },
   {
     id: "1d-2",
     artista: "One Direction",
-    musica: "Night Changes",
-    dedicatoria: "Dez meses passaram rápido. Essa aqui me lembra de aproveitar cada um.",
+    musica: "I want to write you a song",
+    dedicatoria:
+      "Se eu pudesse, escreveria um livro para cada motivo que tenho para amar você.",
     arquivo: "/musicas/1d-2.mp3",
-    refrao: ["0:45", "1:15"],
+    refrao: ["0:05", "1:04"],
   },
   {
     id: "1d-3",
     artista: "One Direction",
     musica: "What Makes You Beautiful",
-    dedicatoria: "Você nunca acredita quando eu digo. Então deixo eles cantarem por mim.",
+    dedicatoria:
+      "Seu sorriso, seu jeitinho e tudo que faz você ser quem é tornam meus dias mais felizes. Eu amo cada detalhe seu.",
     arquivo: "/musicas/1d-3.mp3",
-    refrao: ["0:45", "1:15"],
+    refrao: ["0:29", "1:06"],
   },
 ];
+
 
 export const carta = {
   /** A linha de data no alto do papel de carta e no carimbo do envelope. */
