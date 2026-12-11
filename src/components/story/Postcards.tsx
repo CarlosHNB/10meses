@@ -147,7 +147,7 @@ export function Postcards() {
       <ChapterHeading
         numero="II"
         titulo="Postais de Dois Invernos"
-        texto="Paris e Madri: duas cidades, duas línguas e a mesma coisa para dizer."
+        texto="Paris e Madrid: duas cidades, duas línguas e a mesma coisa para dizer."
       />
       <p className="mx-auto mt-6 max-w-6xl text-base tracking-[0.25em] text-gold uppercase">
         {arrastavel ? "arraste pela mesa · clique para virar" : "toque para virar"}

@@ -15,7 +15,7 @@ import { casal } from "@/data/memories";
 
 const titulo = `${casal.titulo} — ${casal.nomes[0]} & ${casal.nomes[1]}`;
 const descricao =
-  "Um livro de histórias de Natal: a árvore dos dez meses, postais de Paris e Madri, a vitrola das nossas músicas e uma carta.";
+  "Um livro de histórias de Natal: a árvore dos dez meses, postais de Paris e Madrid, a vitrola das nossas músicas e uma carta.";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).

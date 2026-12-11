@@ -148,7 +148,7 @@ export const cartoes: Cartao[] = [
     idioma: "Español",
     frase: "Contigo, todos los días saben a fiesta.",
     traducao: "Com você, todos os dias têm gosto de festa.",
-    recado: "Quero o pôr do sol em Madrid com você do meu lado. Depois a gente janta tarde, sem pressa nenhuma.",
+    recado: "Se é em Madrid eu não sei, mas o nosso futuro é aqui, e minha casa é você.",
   },
 ];
 
@@ -237,7 +237,7 @@ export const carta = {
     "Faz dez meses. Eu fiz as contas duas vezes porque não parecia certo: às vezes parece que foi ontem, às vezes parece que eu te conheço desde sempre.",
     "Eu não sou bom com palavras bonitas, você sabe. Então fiz este livro. Cada enfeite daquela árvore é um mês que eu não quero esquecer, e eu lembro de todos.",
     "Obrigado por rir das minhas piadas ruins, por ter paciência nos meus dias difíceis e por fazer um dia comum virar um dia bom só de aparecer.",
-    "Este é o nosso primeiro Natal. Eu quero o segundo, o terceiro e todos os outros. E quero Paris e Madri com você, nem que demore.",
+    "Este é o nosso primeiro Natal. Eu quero o segundo, o terceiro e todos os outros. E quero Paris e Madrid com você, nem que demore.",
   ],
   despedida: "Feliz Natal, meu amor. E feliz dez meses.",
   assinatura: "Te amo. Carlos",
