@@ -124,7 +124,7 @@ export function MemoryTree() {
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-6 font-script text-3xl text-gold"
               >
-                A estrela acendeu. Dez meses, todos de volta na árvore.
+                A estrela acendeu, igual meu coração quando você entrou nele.
               </motion.p>
             )}
           </AnimatePresence>

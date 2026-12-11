@@ -133,11 +133,9 @@ function Index() {
           ))}
         </main>
         <footer className={`bg-midnight-deep px-4 pt-10 pb-28 text-center ${ultima ? "" : "hidden"}`}>
-          <p className="font-script text-3xl text-gold">
-            {casal.nomes[0]} &amp; {casal.nomes[1]}
-          </p>
+          <p className="font-script text-3xl text-gold">{casal.rodape.titulo}</p>
           <p className="mt-1 text-base text-parchment/70 italic">
-            desde {casal.inicio} · e viveram felizes, um mês de cada vez
+            {casal.rodape.frase} · desde {casal.inicio}
           </p>
           <button
             type="button"
@@ -158,10 +156,12 @@ function Index() {
               onClick={() => ir(pagina - 1)}
               disabled={!anterior}
               aria-label={anterior ? `Capítulo anterior: ${anterior.nome}` : "Capítulo anterior"}
-              className="flex min-h-11 min-w-0 cursor-pointer items-center gap-1 justify-self-start rounded-full px-3 text-parchment/85 transition-colors hover:bg-gold/15 hover:text-gold disabled:invisible"
+              className="group flex min-h-11 min-w-0 cursor-pointer items-center gap-1 justify-self-start rounded-full px-3 text-parchment/85 transition-colors hover:bg-gold/15 hover:text-gold disabled:invisible"
             >
               <ChevronLeft aria-hidden="true" className="size-5 shrink-0 text-gold" />
-              <span className="truncate text-base italic">{anterior?.nome}</span>
+              <span className="truncate text-base italic opacity-55 blur-[5px] transition-[filter,opacity] duration-500 ease-out select-none group-hover:opacity-100 group-hover:blur-none group-focus-visible:opacity-100 group-focus-visible:blur-none group-active:opacity-100 group-active:blur-none">
+                {anterior?.nome}
+              </span>
             </button>
             <p className="font-display text-base text-gold">
               {capitulos[pagina]?.numero} <span className="text-parchment/60">de</span> IV
@@ -171,9 +171,11 @@ function Index() {
               onClick={() => ir(pagina + 1)}
               disabled={!proximo}
               aria-label={proximo ? `Próximo capítulo: ${proximo.nome}` : "Próximo capítulo"}
-              className="flex min-h-11 min-w-0 cursor-pointer items-center gap-1 justify-self-end rounded-full px-3 text-parchment/85 transition-colors hover:bg-gold/15 hover:text-gold disabled:invisible"
+              className="group flex min-h-11 min-w-0 cursor-pointer items-center gap-1 justify-self-end rounded-full px-3 text-parchment/85 transition-colors hover:bg-gold/15 hover:text-gold disabled:invisible"
             >
-              <span className="truncate text-base italic">{proximo?.nome}</span>
+              <span className="truncate text-base italic opacity-55 blur-[5px] transition-[filter,opacity] duration-500 ease-out select-none group-hover:opacity-100 group-hover:blur-none group-focus-visible:opacity-100 group-focus-visible:blur-none group-active:opacity-100 group-active:blur-none">
+                {proximo?.nome}
+              </span>
               <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-gold" />
             </button>
           </div>

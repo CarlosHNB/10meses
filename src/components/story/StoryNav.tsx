@@ -44,10 +44,18 @@ export function StoryNav({
                   onClick={() => onIr(i)}
                   aria-label={`Capítulo ${c.numero}: ${c.nome}`}
                   {...(aqui ? { "aria-current": "page" as const } : {})}
-                  className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 transition-colors hover:bg-gold/15 hover:text-gold ${aqui ? "bg-gold/15 text-gold" : "text-parchment/85"}`}
+                  className={`group flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 transition-colors hover:bg-gold/15 hover:text-gold ${aqui ? "bg-gold/15 text-gold" : "text-parchment/85"}`}
                 >
                   <span className="font-display text-base text-gold">{c.numero}</span>
-                  <span className="hidden text-base italic md:inline">{c.nome}</span>
+                  {/* Os nomes ficam enevoados de propósito: dá um suspense, e
+                      o texto limpa no hover, no foco do teclado e no toque. */}
+                  <span
+                    className={`hidden text-base italic transition-[filter,opacity] duration-500 ease-out select-none group-hover:opacity-100 group-hover:blur-none group-focus-visible:opacity-100 group-focus-visible:blur-none group-active:opacity-100 group-active:blur-none md:inline ${
+                      aqui ? "opacity-100" : "opacity-55 blur-[5px]"
+                    }`}
+                  >
+                    {c.nome}
+                  </span>
                 </button>
               </li>
             );

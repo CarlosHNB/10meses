@@ -24,6 +24,11 @@ export const casal = {
   dedicatoria: "Dez meses cabem num livro. O resto a gente ainda vai escrever.",
   /** As palavras que atravessam a faixa vermelha logo depois da capa. */
   juras: ["Eu te amo", "Je t’aime", "Te quiero", "I love you"],
+  /** O rodapé da última página, logo abaixo da carta. */
+  rodape: {
+    titulo: "Eu e você, meu amor",
+    frase: "que a gente continue escrevendo essa história",
+  },
 };
 
 export type Mes = {
@@ -101,7 +106,7 @@ export const meses: Mes[] = [
   {
     numero: 9,
     mes: "Novembro de 2026",
-    titulo: "Mais um mês contigo",
+    titulo: "Minha bbzinha",
     legenda:
       "Do início até agora o meu amor por você só aumentou. Do jeito que a gente é junto, eu não troco por nada.",
     foto: "/fotos/mes-09.jpg",
@@ -143,7 +148,7 @@ export const cartoes: Cartao[] = [
     idioma: "Español",
     frase: "Contigo, todos los días saben a fiesta.",
     traducao: "Com você, todos os dias têm gosto de festa.",
-    recado: "Doze uvas à meia-noite. Já aviso que os meus doze pedidos são o mesmo.",
+    recado: "Quero o pôr do sol em Madrid com você do meu lado. Depois a gente janta tarde, sem pressa nenhuma.",
   },
 ];
 
@@ -217,6 +222,12 @@ export const discos: Disco[] = [
   },
 ];
 
+
+/** O que está escrito embaixo do nome de cada artista, no alto da estante. */
+export const estantes: { artista: Disco["artista"]; nota: string }[] = [
+  { artista: "CNCO", nota: "para dançar agarradinhos" },
+  { artista: "One Direction", nota: "para cantar juntinhos" },
+];
 
 export const carta = {
   /** A linha de data no alto do papel de carta e no carimbo do envelope. */

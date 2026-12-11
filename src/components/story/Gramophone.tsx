@@ -2,18 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Pause, Play } from "lucide-react";
 import gramophone from "@/assets/gramophone.jpg";
-import { discos, type Disco } from "@/data/memories";
+import { discos, estantes, type Disco } from "@/data/memories";
 import { andamento, emSegundos, inicioDoToque } from "@/lib/refrao";
 import { withBase } from "@/lib/utils";
 import { ChapterHeading } from "./ChapterHeading";
 
-const estantes: { artista: Disco["artista"]; nota: string; rotulo: string }[] = [
-  { artista: "CNCO", nota: "o lado latino · España", rotulo: "bg-velvet text-parchment" },
-  { artista: "One Direction", nota: "o lado britânico · England", rotulo: "bg-gold text-midnight-deep" },
-];
+/** A cor do selo de cada disco, só isso fica no componente. */
+const rotulos: Record<Disco["artista"], string> = {
+  CNCO: "bg-velvet text-parchment",
+  "One Direction": "bg-gold text-midnight-deep",
+};
 
 function rotuloDe(artista: Disco["artista"]) {
-  return estantes.find((e) => e.artista === artista)?.rotulo ?? "bg-velvet text-parchment";
+  return rotulos[artista] ?? "bg-velvet text-parchment";
 }
 
 function trecho(disco: Disco): [number, number] {
@@ -250,7 +251,7 @@ export function Gramophone({ ativa }: { ativa: boolean }) {
                           className={`vinyl-grooves absolute inset-x-2 top-0 aspect-square rounded-full transition-transform duration-500 ${ativo ? "-translate-y-[45%]" : "group-hover:-translate-y-1/4"}`}
                         />
                         <span
-                          className={`relative flex size-full items-end overflow-hidden rounded-xs p-2 text-left font-display text-sm leading-tight shadow-storybook ${estante.rotulo} ${ativo ? "ring-2 ring-ink" : ""}`}
+                          className={`relative flex size-full items-end overflow-hidden rounded-xs p-2 text-left font-display text-sm leading-tight shadow-storybook ${rotuloDe(estante.artista)} ${ativo ? "ring-2 ring-ink" : ""}`}
                         >
                           <span className="line-clamp-4">{d.musica}</span>
                         </span>
