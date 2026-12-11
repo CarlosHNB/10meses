@@ -28,6 +28,8 @@ export const casal = {
   rodape: {
     titulo: "Eu e você, meu amor",
     frase: "que a gente continue escrevendo essa história",
+    /** Fecha a linha do rodapé, emendada na data do começo. */
+    paraSempre: "até as outras vidas",
   },
 };
 

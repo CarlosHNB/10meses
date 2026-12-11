@@ -135,7 +135,7 @@ function Index() {
         <footer className={`bg-midnight-deep px-4 pt-10 pb-28 text-center ${ultima ? "" : "hidden"}`}>
           <p className="font-script text-3xl text-gold">{casal.rodape.titulo}</p>
           <p className="mt-1 text-base text-parchment/70 italic">
-            {casal.rodape.frase} · desde {casal.inicio}
+            {casal.rodape.frase} · de {casal.inicio} {casal.rodape.paraSempre}
           </p>
           <button
             type="button"
