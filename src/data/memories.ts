@@ -22,6 +22,11 @@ export const casal = {
   subtitulo: "um livro de histórias só nosso",
   /** A frase da folha de rosto, a página que aparece quando a capa se abre. */
   dedicatoria: "Dez meses cabem num livro. O resto a gente ainda vai escrever.",
+  /** Como essa folha é endereçada e assinada. */
+  dedicacao: {
+    para: "Para Bbzinha",
+    assinatura: "Carlos",
+  },
   /** As palavras que atravessam a faixa vermelha logo depois da capa. */
   juras: ["Eu te amo", "Je t’aime", "Te quiero", "I love you"],
   /** O rodapé da última página, logo abaixo da carta. */
@@ -131,6 +136,10 @@ export type Cartao = {
   frase: string;
   traducao: string;
   recado: string;
+  /** Como o cartão é endereçado, no idioma da cidade. */
+  para: string;
+  /** A despedida, também no idioma da cidade. */
+  de: string;
 };
 
 export const cartoes: Cartao[] = [
@@ -142,6 +151,8 @@ export const cartoes: Cartao[] = [
     frase: "Tu es mon plus beau voyage.",
     traducao: "Você é a minha viagem mais bonita.",
     recado: "Um dia a gente toma um café ali, reclamando do frio e do preço.",
+    para: "Pour mon amour",
+    de: "avec amour, Carlos",
   },
   {
     id: "madri",
@@ -151,6 +162,8 @@ export const cartoes: Cartao[] = [
     frase: "Contigo, todos los días saben a fiesta.",
     traducao: "Com você, todos os dias têm gosto de festa.",
     recado: "Se é em Madrid eu não sei, mas o nosso futuro é aqui, e minha casa é você.",
+    para: "Para mi amor",
+    de: "con amor, Carlos",
   },
 ];
 
@@ -234,6 +247,8 @@ export const estantes: { artista: Disco["artista"]; nota: string }[] = [
 export const carta = {
   /** A linha de data no alto do papel de carta e no carimbo do envelope. */
   data: "Natal de 2026",
+  /** Como o envelope fechado é endereçado, embaixo do selo. */
+  envelope: "Para Minha Esposa",
   saudacao: "Elen, meu amor,",
   paragrafos: [
     "Faz dez meses. Eu fiz as contas duas vezes porque não parecia certo: às vezes parece que foi ontem, às vezes parece que eu te conheço desde sempre.",

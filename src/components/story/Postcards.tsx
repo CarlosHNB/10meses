@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { motion } from "motion/react";
-import { cartoes, casal, type Cartao } from "@/data/memories";
+import { cartoes, type Cartao } from "@/data/memories";
 import { ChapterHeading } from "./ChapterHeading";
 
 function Selo({ id }: { id: Cartao["id"] }) {
@@ -118,10 +118,10 @@ function Postal({ cartao, indice, mesa, arrastavel }: PostalProps) {
             <p className="mt-3 text-lg leading-snug text-ink-soft italic">{cartao.recado}</p>
             <div className="mt-auto space-y-2 border-l border-ink-soft/30 pt-4 pl-4">
               <p className="border-b border-ink-soft/30 font-script text-2xl text-ink">
-                Para {casal.nomes[1]}
+                {cartao.para}
               </p>
               <p className="border-b border-ink-soft/30 font-script text-2xl text-ink">
-                com amor, {casal.nomes[0]}
+                {cartao.de}
               </p>
             </div>
           </div>

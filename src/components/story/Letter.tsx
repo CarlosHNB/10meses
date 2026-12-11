@@ -88,9 +88,7 @@ export function Letter() {
             className="pointer-events-none absolute inset-2 z-20 rounded-sm border border-gold/35 [clip-path:polygon(0_12%,50%_64%,100%_12%,100%_100%,0_100%)]"
           />
           <div className="absolute inset-x-0 bottom-[8%] z-20 text-center">
-            <p className="font-script text-4xl text-gold-soft sm:text-5xl">
-              Para {casal.nomes[1]}
-            </p>
+            <p className="font-script text-4xl text-gold-soft sm:text-5xl">{carta.envelope}</p>
             <p className="mt-1 text-xs tracking-[0.35em] text-gold/80 uppercase">{carta.data}</p>
           </div>
 

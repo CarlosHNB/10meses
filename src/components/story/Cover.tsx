@@ -130,11 +130,15 @@ export function Cover({
           <div className="pointer-events-none absolute inset-4 border border-gold/60 sm:inset-8" />
           <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-linear-to-r from-ink/25 to-transparent" />
           <Star className="size-5 fill-current text-gold" />
-          <p className="mt-6 font-script text-6xl text-velvet sm:text-8xl">Para {b}</p>
+          <p className="mt-6 font-script text-6xl text-velvet sm:text-8xl">
+            {casal.dedicacao.para}
+          </p>
           <p className="mt-5 max-w-md text-xl text-ink-soft italic sm:text-2xl">
             {casal.dedicatoria}
           </p>
-          <p className="mt-6 font-script text-3xl text-ink sm:text-4xl">{a}</p>
+          <p className="mt-6 font-script text-3xl text-ink sm:text-4xl">
+            {casal.dedicacao.assinatura}
+          </p>
           <motion.button
             ref={proxima}
             type="button"
