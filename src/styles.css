@@ -287,31 +287,94 @@
   }
 }
 
-/* A chapter page sliding in from the side it was turned from. */
-@keyframes page-next {
+/* O livro aberto: a folha gira em volta da lombada e some de perfil, como papel. */
+@utility folha {
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@keyframes virar-folha {
   from {
-    opacity: 0;
-    translate: 3.5rem 0;
+    transform: perspective(5200px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(5200px) rotateY(-96deg);
   }
 }
 
-@keyframes page-prev {
+@keyframes voltar-folha {
   from {
+    transform: perspective(5200px) rotateY(-96deg);
+  }
+  to {
+    transform: perspective(5200px) rotateY(0deg);
+  }
+}
+
+@utility folha-vira {
+  animation: virar-folha 1s cubic-bezier(0.4, 0, 0.2, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1ms;
+  }
+}
+
+@utility folha-volta {
+  animation: voltar-folha 1s cubic-bezier(0.4, 0, 0.2, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1ms;
+  }
+}
+
+/* O verso da folha: o papel em branco que aparece de perfil no fim da virada. */
+@utility verso-folha {
+  background-image: linear-gradient(
+    to right,
+    oklch(0.905 0.035 84),
+    oklch(0.975 0.015 86) 16%,
+    oklch(0.93 0.03 84)
+  );
+}
+
+/* A dobra: a folha escurece na borda livre enquanto levanta, como papel curvando. */
+@utility dobra-folha {
+  background-image: linear-gradient(
+    to left,
+    oklch(0.12 0.04 258 / 0.55),
+    oklch(0.12 0.04 258 / 0) 20%
+  );
+}
+
+/* A borda livre da folha: a espessura do papel e a sombra que ela joga na página de baixo. */
+@utility borda-folha {
+  background-image: linear-gradient(
+    to right,
+    oklch(0.97 0.02 88 / 0) 0%,
+    oklch(0.96 0.025 88 / 0.85) 45%,
+    oklch(0.89 0.03 84) 100%
+  );
+  box-shadow: 0.45rem 0 1.4rem oklch(0.1 0.03 258 / 0.5);
+}
+
+/* O vinco da lombada: sombra no canto esquerdo enquanto a folha ainda está no ar. */
+@keyframes sombra-lombada {
+  from {
+    opacity: 0.8;
+  }
+  to {
     opacity: 0;
-    translate: -3.5rem 0;
   }
 }
 
-@utility page-next {
-  animation: page-next 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+@utility sombra-lombada {
+  background-image: linear-gradient(
+    to right,
+    oklch(0.1 0.03 258 / 0.65),
+    oklch(0.1 0.03 258 / 0.16) 5%,
+    oklch(0.1 0.03 258 / 0) 14%
+  );
+  animation: sombra-lombada 1s ease-out both;
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@utility page-prev {
-  animation: page-prev 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+    animation-duration: 1ms;
   }
 }

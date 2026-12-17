@@ -22,10 +22,9 @@ export const casal = {
   subtitulo: "um livro de histórias só nosso",
   /** A frase da folha de rosto, a página que aparece quando a capa se abre. */
   dedicatoria: "Dez meses cabem num livro. O resto a gente ainda vai escrever.",
-  /** Como essa folha é endereçada e assinada. */
+  /** Como essa folha é endereçada. */
   dedicacao: {
     para: "Para Bbzinha",
-    assinatura: "Carlos",
   },
   /** As palavras que atravessam a faixa vermelha logo depois da capa. */
   juras: ["Eu te amo", "Je t’aime", "Te quiero", "I love you"],

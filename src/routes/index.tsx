@@ -17,6 +17,11 @@ const titulo = `${casal.titulo} — ${casal.nomes[0]} & ${casal.nomes[1]}`;
 const descricao =
   "Um livro de histórias de Natal: a árvore dos dez meses, postais de Paris e Madrid, a vitrola das nossas músicas e uma carta.";
 
+/** Tempo da virada da folha; casa com a animação em styles.css. */
+const DURACAO_DA_VIRADA = 1000;
+
+type Virar = { de: number; para: number; sentido: 1 | -1 };
+
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
@@ -50,16 +55,37 @@ function Index() {
 
   // Each chapter is its own page; only one is on screen at a time.
   const [pagina, setPagina] = useState(0);
-  const [sentido, setSentido] = useState<1 | -1>(1);
+  /** A folha que está virando agora, se houver uma virada no meio. */
+  const [virando, setVirando] = useState<Virar | null>(null);
+  /** Onde a página estava na tela quando a virada começou (pode estar rolada). */
+  const deslocamento = useRef(0);
+  const relogio = useRef<number | null>(null);
   const toque = useRef<{ x: number; y: number } | null>(null);
 
   const ir = (destino: number) => {
     const alvo = Math.min(capitulos.length - 1, Math.max(0, destino));
-    if (alvo === pagina) return;
-    setSentido(alvo > pagina ? 1 : -1);
-    setPagina(alvo);
+    if (alvo === pagina || virando) return;
+    const sentido: 1 | -1 = alvo > pagina ? 1 : -1;
+    // Ao avançar, a folha que sai mantém o pedaço que estava na tela; ao voltar,
+    // a folha que entra vem do começo dela.
+    const atual = document.querySelector<HTMLElement>(`[data-pagina="${pagina}"]`);
+    deslocamento.current = sentido === 1 && atual ? atual.getBoundingClientRect().top : 0;
+    setVirando({ de: pagina, para: alvo, sentido });
+    // A página de baixo já fica no começo, mas a folha presa na tela não se mexe.
     window.scrollTo({ top: 0, behavior: "instant" });
+    if (relogio.current) window.clearTimeout(relogio.current);
+    relogio.current = window.setTimeout(() => {
+      setPagina(alvo);
+      setVirando(null);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }, DURACAO_DA_VIRADA);
   };
+
+  useEffect(() => {
+    return () => {
+      if (relogio.current) window.clearTimeout(relogio.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (fase !== "aberto") return;
@@ -122,15 +148,57 @@ function Index() {
             if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) ir(pagina + (dx < 0 ? 1 : -1));
           }}
         >
-          {paginas.map((conteudo, i) => (
-            <div
-              key={capitulos[i]?.id ?? i}
-              hidden={i !== pagina}
-              className={sentido === 1 ? "page-next" : "page-prev"}
-            >
-              {conteudo}
-            </div>
-          ))}
+          {virando && (
+            <div aria-hidden="true" className="sombra-lombada pointer-events-none fixed inset-0 z-10" />
+          )}
+          {paginas.map((conteudo, i) => {
+            // A folha é a página que está saindo (ao avançar) ou a que está voltando
+            // (ao retroceder). Ela gira na frente, e a outra aparece por baixo.
+            const folha = virando ? (virando.sentido === 1 ? i === virando.de : i === virando.para) : false;
+            const visivel = i === pagina || (virando ? i === virando.de || i === virando.para : false);
+            return (
+              <div
+                key={capitulos[i]?.id ?? i}
+                data-pagina={i}
+                hidden={!visivel}
+                className={
+                  folha
+                    ? `folha pointer-events-none fixed inset-x-0 top-0 z-20 h-[100svh] ${
+                        virando?.sentido === 1 ? "folha-vira" : "folha-volta"
+                      }`
+                    : "relative"
+                }
+              >
+                <div
+                  className={`backface-hidden bg-midnight ${
+                    folha ? "absolute inset-0 overflow-hidden" : ""
+                  }`}
+                >
+                  {/* O conteúdo fica no ponto em que a pessoa estava lendo, sem transform. */}
+                  <div
+                    style={
+                      folha ? { position: "absolute", top: deslocamento.current, left: 0, right: 0 } : undefined
+                    }
+                  >
+                    {conteudo}
+                  </div>
+                </div>
+                {folha && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="verso-folha shadow-storybook absolute inset-0 [transform:rotateY(180deg)] backface-hidden"
+                    />
+                    <div aria-hidden="true" className="dobra-folha pointer-events-none absolute inset-0" />
+                    <div
+                      aria-hidden="true"
+                      className="borda-folha pointer-events-none absolute inset-y-0 right-0 w-2"
+                    />
+                  </>
+                )}
+              </div>
+            );
+          })}
         </main>
         <footer className={`bg-midnight-deep px-4 pt-10 pb-28 text-center ${ultima ? "" : "hidden"}`}>
           <p className="font-script text-3xl text-gold">{casal.rodape.titulo}</p>

@@ -136,9 +136,6 @@ export function Cover({
           <p className="mt-5 max-w-md text-xl text-ink-soft italic sm:text-2xl">
             {casal.dedicatoria}
           </p>
-          <p className="mt-6 font-script text-3xl text-ink sm:text-4xl">
-            {casal.dedicacao.assinatura}
-          </p>
           <motion.button
             ref={proxima}
             type="button"
