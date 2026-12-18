@@ -69,11 +69,7 @@ export function Letter() {
             <p className="font-script text-2xl text-velvet sm:text-3xl">{carta.saudacao}</p>
             <div className="mt-3 space-y-2.5">
               {[92, 100, 84, 96].map((w, i) => (
-                <span
-                  key={i}
-                  className="block h-px bg-ink-soft/35"
-                  style={{ width: `${w}%` }}
-                />
+                <span key={i} className="block h-px bg-ink-soft/35" style={{ width: `${w}%` }} />
               ))}
             </div>
           </motion.div>
@@ -141,9 +137,7 @@ export function Letter() {
             ))}
         </motion.div>
         {!aberta && (
-          <p className="mt-6 text-center text-lg text-parchment/70 italic">
-            toque no selo dourado
-          </p>
+          <p className="mt-6 text-center text-lg text-parchment/70 italic">toque no selo dourado</p>
         )}
       </div>
 
@@ -197,7 +191,11 @@ export function Letter() {
                       key={i}
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 1.8 + i * 0.55, duration: 0.9, ease }}
+                      transition={{
+                        delay: 1.5 + Math.min(i, 30) * 0.09,
+                        duration: 0.6,
+                        ease,
+                      }}
                       className={
                         i === 0
                           ? "first-letter:float-left first-letter:mt-1 first-letter:mr-3 first-letter:font-display first-letter:text-7xl first-letter:leading-[0.75] first-letter:text-velvet"
@@ -215,9 +213,11 @@ export function Letter() {
                   </Vinheta>
                 </div>
 
-                <p className="mt-8 text-center font-display text-2xl text-ink sm:text-3xl">
-                  {carta.despedida}
-                </p>
+                {carta.despedida && (
+                  <p className="mt-8 text-center font-display text-2xl text-ink sm:text-3xl">
+                    {carta.despedida}
+                  </p>
+                )}
 
                 <div className="mt-8 flex items-end justify-between gap-4">
                   <div className="min-w-0">
