@@ -1,10 +1,16 @@
-import { useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, Star } from "lucide-react";
 import { carta, casal } from "@/data/memories";
+import { withBase } from "@/lib/utils";
 import { ChapterHeading } from "./ChapterHeading";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+
+/** Volume final da trilha da carta e duração dos fades, em milissegundos. */
+const volumeDaTrilha = 0.5;
+const fadeAoAbrir = 6000;
+const fadeAoFechar = 2200;
 
 /** Golden sparks that fly out of the seal when it breaks. */
 const faiscas = Array.from({ length: 16 }, (_, i) => {
@@ -26,8 +32,134 @@ function Vinheta({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Letter() {
+export function Letter({ ativa }: { ativa: boolean }) {
   const [aberta, setAberta] = useState(false);
+  const [assentada, setAssentada] = useState(false);
+  const audio = useRef<HTMLAudioElement>(null);
+  const som = useRef<{ ctx: AudioContext; ganho: GainNode } | null>(null);
+  /** Volume atual da trilha, de 0 a 1 (1 = volumeDaTrilha). */
+  const nivel = useRef(0);
+  const tocandoRef = useRef(false);
+  const quadro = useRef<number | null>(null);
+  const relogio = useRef<number | null>(null);
+
+  const aplicarNivel = useCallback((n: number) => {
+    const a = audio.current;
+    if (!a) return;
+    if (som.current) som.current.ganho.gain.value = n * volumeDaTrilha;
+    else a.volume = Math.max(0, Math.min(1, n * volumeDaTrilha));
+  }, []);
+
+  /** Sobe ou desce o volume em rampa, com um relógio de segurança se a aba sumir. */
+  const rampa = useCallback(
+    (destino: number, duracao: number, fim?: () => void) => {
+      if (quadro.current) cancelAnimationFrame(quadro.current);
+      if (relogio.current) window.clearTimeout(relogio.current);
+      const de = nivel.current;
+      const inicio = performance.now();
+      let pronto = false;
+      const concluir = () => {
+        if (pronto) return;
+        pronto = true;
+        if (quadro.current) cancelAnimationFrame(quadro.current);
+        if (relogio.current) window.clearTimeout(relogio.current);
+        quadro.current = null;
+        relogio.current = null;
+        nivel.current = destino;
+        aplicarNivel(destino);
+        fim?.();
+      };
+      const passo = (agora: number) => {
+        const p = Math.min(1, Math.max(0, (agora - inicio) / duracao));
+        // Curva em S bem redonda: o começo e o fim entram e saem quase sem
+        // variação de volume, sem aquele degrau de fade curto.
+        const suave = p * p * p * (p * (6 * p - 15) + 10);
+        nivel.current = de + (destino - de) * suave;
+        aplicarNivel(nivel.current);
+        if (p < 1) quadro.current = requestAnimationFrame(passo);
+        else concluir();
+      };
+      quadro.current = requestAnimationFrame(passo);
+      relogio.current = window.setTimeout(concluir, duracao + 90);
+    },
+    [aplicarNivel],
+  );
+
+  const iniciar = useCallback(() => {
+    const a = audio.current;
+    if (!a || tocandoRef.current) return;
+    if (relogio.current) {
+      window.clearTimeout(relogio.current);
+      relogio.current = null;
+    }
+    if (!som.current) {
+      try {
+        const janela = window as Window & { webkitAudioContext?: typeof AudioContext };
+        const Ctx = window.AudioContext ?? janela.webkitAudioContext;
+        if (Ctx) {
+          const ctx = new Ctx();
+          const fonte = ctx.createMediaElementSource(a);
+          const ganho = ctx.createGain();
+          ganho.gain.value = 0;
+          fonte.connect(ganho);
+          ganho.connect(ctx.destination);
+          som.current = { ctx, ganho };
+        }
+      } catch {
+        som.current = null;
+      }
+    }
+    if (som.current) {
+      a.volume = 1;
+      void som.current.ctx.resume().catch(() => {});
+    } else {
+      a.volume = 0;
+    }
+    try {
+      a.currentTime = 0;
+    } catch {
+      /* a música ainda não carregou os metadados */
+    }
+    try {
+      void a.play().catch(() => {});
+    } catch {
+      /* navegador sem play() */
+    }
+    tocandoRef.current = true;
+    rampa(1, fadeAoAbrir);
+  }, [rampa]);
+
+  const parar = useCallback(() => {
+    const a = audio.current;
+    if (!a) return;
+    if (!tocandoRef.current && nivel.current === 0) return;
+    tocandoRef.current = false;
+    rampa(0, fadeAoFechar, () => {
+      try {
+        a.pause();
+        a.currentTime = 0;
+      } catch {
+        /* nada */
+      }
+    });
+  }, [rampa]);
+
+  // A música só existe com a carta aberta na página dela; fora disso, desce o fade.
+  useLayoutEffect(() => {
+    if (aberta && ativa) iniciar();
+    else parar();
+  }, [aberta, ativa, iniciar, parar]);
+
+  useEffect(() => {
+    return () => {
+      if (quadro.current) cancelAnimationFrame(quadro.current);
+      if (relogio.current) window.clearTimeout(relogio.current);
+      audio.current?.pause();
+      const s = som.current;
+      som.current = null;
+      void s?.ctx.close().catch(() => {});
+    };
+  }, []);
 
   return (
     <section
@@ -85,7 +217,7 @@ export function Letter() {
           />
           <div className="absolute inset-x-0 bottom-[8%] z-20 text-center">
             <p className="font-script text-4xl text-gold-soft sm:text-5xl">{carta.envelope}</p>
-            <p className="mt-1 text-xs tracking-[0.35em] text-gold/80 uppercase">{carta.data}</p>
+            <p className="mt-1 text-xs tracking-[0.35em] text-gold/80 uppercase">{carta.entrega}</p>
           </div>
 
           {/* flap */}
@@ -100,7 +232,12 @@ export function Letter() {
             {!aberta && (
               <motion.button
                 type="button"
-                onClick={() => setAberta(true)}
+                onClick={() => {
+                  setAberta(true);
+                  // Toca já dentro do toque no selo: no iPhone, o play só vale
+                  // no mesmo gesto da pessoa.
+                  if (ativa) iniciar();
+                }}
                 aria-label="Abrir a carta"
                 initial={{ scale: 0, opacity: 0 }}
                 exit={{ scale: 0, rotate: 90, opacity: 0 }}
@@ -141,133 +278,169 @@ export function Letter() {
         )}
       </div>
 
-      <AnimatePresence>
-        {aberta && (
-          <motion.div
-            initial={{ opacity: 0, y: -90, scaleY: 0.45 }}
-            animate={{ opacity: 1, y: 0, scaleY: 1 }}
-            exit={{ opacity: 0, y: -60, scaleY: 0.6 }}
-            transition={{ delay: 0.9, duration: 1.1, ease }}
-            className="relative mx-auto mt-12 max-w-2xl origin-top"
-          >
-            {/* a second sheet underneath, slightly askew */}
+      <motion.div
+        initial={false}
+        animate={
+          aberta
+            ? { opacity: 1, y: 0, scaleY: 1, height: "auto", marginTop: "3rem" }
+            : { opacity: 0, y: -60, scaleY: 0.6, height: 0, marginTop: "0rem" }
+        }
+        transition={aberta ? { delay: 0.9, duration: 1.1, ease } : { duration: 0.55, ease }}
+        onAnimationComplete={() => setAssentada(aberta)}
+        inert={!aberta}
+        aria-hidden={!aberta}
+        className={`relative mx-auto max-w-2xl origin-top ${aberta && assentada ? "" : "overflow-hidden"}`}
+      >
+        {/* Só o som: nenhum player ou vídeo aparece na página; a música embala a leitura. */}
+        <audio
+          ref={audio}
+          src={withBase(carta.trilha.arquivo)}
+          preload={ativa ? "auto" : "metadata"}
+          loop
+          aria-label={`${carta.trilha.titulo}, de ${carta.trilha.artista}, ao piano`}
+        />
+        <div className="relative mx-auto w-full min-w-0 pb-16">
+          {/* a second sheet underneath, slightly askew */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 translate-x-2 translate-y-2 rotate-[1.4deg] rounded-xs bg-parchment-shade shadow-storybook"
+          />
+          <article className="paper relative -rotate-[0.5deg] rounded-xs px-7 py-12 text-ink shadow-storybook sm:px-16 sm:py-16">
             <div
               aria-hidden="true"
-              className="absolute inset-0 translate-x-2 translate-y-2 rotate-[1.4deg] rounded-xs bg-parchment-shade shadow-storybook"
+              className="pointer-events-none absolute inset-3 border border-gold/70 sm:inset-5"
             />
-            <article className="paper relative -rotate-[0.5deg] rounded-xs px-7 py-12 text-ink shadow-storybook sm:px-16 sm:py-16">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[1.05rem] border border-gold/30 sm:inset-[1.55rem]"
+            />
+            {/* the two creases left by the envelope */}
+            {["33%", "66%"].map((topo) => (
               <div
+                key={topo}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-3 border border-gold/70 sm:inset-5"
+                style={{ top: topo }}
+                className="pointer-events-none absolute inset-x-0 h-6 bg-linear-to-b from-transparent via-ink/[0.06] to-transparent"
               />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-[1.05rem] border border-gold/30 sm:inset-[1.55rem]"
-              />
-              {/* the two creases left by the envelope */}
-              {["33%", "66%"].map((topo) => (
-                <div
-                  key={topo}
-                  aria-hidden="true"
-                  style={{ top: topo }}
-                  className="pointer-events-none absolute inset-x-0 h-6 bg-linear-to-b from-transparent via-ink/[0.06] to-transparent"
-                />
-              ))}
+            ))}
 
-              <div className="relative">
-                <Vinheta>
-                  <Star className="size-4 fill-current" />
-                </Vinheta>
-                <p className="mt-4 text-right text-sm tracking-[0.3em] text-ink-soft uppercase">
-                  {carta.data}
-                </p>
+            <div className="relative">
+              <Vinheta>
+                <Star className="size-4 fill-current" />
+              </Vinheta>
+              <p className="mt-4 text-right text-sm tracking-[0.3em] text-ink-soft uppercase">
+                {carta.data}
+              </p>
 
-                <p className="mt-6 font-script text-5xl leading-tight text-velvet sm:text-6xl">
-                  {carta.saudacao}
-                </p>
-                <div className="mt-7 space-y-5 text-xl leading-relaxed sm:text-[1.4rem] sm:leading-[1.7]">
-                  {carta.paragrafos.map((p, i) => (
-                    <motion.p
-                      key={i}
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        delay: 1.5 + Math.min(i, 30) * 0.09,
-                        duration: 0.6,
-                        ease,
-                      }}
-                      className={
-                        i === 0
-                          ? "first-letter:float-left first-letter:mt-1 first-letter:mr-3 first-letter:font-display first-letter:text-7xl first-letter:leading-[0.75] first-letter:text-velvet"
-                          : "indent-8"
-                      }
-                    >
-                      {p}
-                    </motion.p>
-                  ))}
-                </div>
-
-                <div className="mt-10">
-                  <Vinheta>
-                    <Heart className="size-4 fill-current text-velvet" />
-                  </Vinheta>
-                </div>
-
-                {carta.despedida && (
-                  <p className="mt-8 text-center font-display text-2xl text-ink sm:text-3xl">
-                    {carta.despedida}
-                  </p>
-                )}
-
-                <div className="mt-8 flex items-end justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="font-script text-4xl text-velvet sm:text-5xl">
-                      {carta.assinatura}
-                    </p>
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 200 20"
-                      className="mt-1 h-4 w-44 text-velvet sm:w-56"
-                      fill="none"
-                    >
-                      <motion.path
-                        d="M2 13 C 40 2, 72 20, 112 9 S 172 4, 198 11"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        initial={{ pathLength: 0 }}
-                        animate={{ pathLength: 1 }}
-                        transition={{ delay: 4.2, duration: 1.2, ease: "easeInOut" }}
-                      />
-                    </svg>
-                  </div>
-                  <motion.div
-                    aria-hidden="true"
-                    initial={{ scale: 2.2, opacity: 0, rotate: -30 }}
-                    animate={{ scale: 1, opacity: 1, rotate: -12 }}
-                    transition={{ delay: 4.6, duration: 0.5, ease }}
-                    className="flex size-20 shrink-0 items-center justify-center rounded-full bg-radial from-velvet to-velvet-deep shadow-lg ring-4 ring-velvet/30 sm:size-24"
+              <p className="mt-6 font-script text-5xl leading-tight text-velvet sm:text-6xl">
+                {carta.saudacao}
+              </p>
+              <div className="mt-7 space-y-5 text-xl leading-relaxed sm:text-[1.4rem] sm:leading-[1.7]">
+                {carta.paragrafos.map((p, i) => (
+                  <motion.p
+                    key={i}
+                    initial={false}
+                    animate={aberta ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                    transition={
+                      aberta
+                        ? {
+                            delay: 1.5 + Math.min(i, 30) * 0.09,
+                            duration: 0.6,
+                            ease,
+                          }
+                        : { duration: 0.2, ease }
+                    }
+                    className={
+                      i === 0
+                        ? "first-letter:float-left first-letter:mt-1 first-letter:mr-3 first-letter:font-display first-letter:text-7xl first-letter:leading-[0.75] first-letter:text-velvet"
+                        : "indent-8"
+                    }
                   >
-                    <span className="flex size-[80%] items-center justify-center rounded-full border border-gold/50 font-display text-xl text-gold-soft sm:text-2xl">
-                      {monograma}
-                    </span>
-                  </motion.div>
-                </div>
-
-                <div className="mt-10 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setAberta(false)}
-                    className="inline-flex min-h-11 items-center rounded-full border border-velvet/40 px-6 text-lg text-velvet italic transition-colors hover:bg-velvet hover:text-parchment"
-                  >
-                    Guardar a carta no envelope
-                  </button>
-                </div>
+                    {p}
+                  </motion.p>
+                ))}
               </div>
-            </article>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+              <div className="mt-10">
+                <Vinheta>
+                  <Heart className="size-4 fill-current text-velvet" />
+                </Vinheta>
+              </div>
+
+              {carta.despedida && (
+                <p className="mt-8 text-center font-display text-2xl text-ink sm:text-3xl">
+                  {carta.despedida}
+                </p>
+              )}
+
+              <div className="mt-8 flex items-end justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-script text-4xl text-velvet sm:text-5xl">{carta.assinatura}</p>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 200 20"
+                    className="mt-1 h-4 w-44 text-velvet sm:w-56"
+                    fill="none"
+                  >
+                    <motion.path
+                      d="M2 13 C 40 2, 72 20, 112 9 S 172 4, 198 11"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      initial={false}
+                      animate={{ pathLength: aberta ? 1 : 0 }}
+                      transition={
+                        aberta
+                          ? { delay: 4.2, duration: 1.2, ease: "easeInOut" }
+                          : { duration: 0.2 }
+                      }
+                    />
+                  </svg>
+                </div>
+                <motion.div
+                  aria-hidden="true"
+                  initial={false}
+                  animate={
+                    aberta
+                      ? { scale: 1, opacity: 1, rotate: -12 }
+                      : { scale: 2.2, opacity: 0, rotate: -30 }
+                  }
+                  transition={aberta ? { delay: 4.6, duration: 0.5, ease } : { duration: 0.2 }}
+                  className="flex size-20 shrink-0 items-center justify-center rounded-full bg-radial from-velvet to-velvet-deep shadow-lg ring-4 ring-velvet/30 sm:size-24"
+                >
+                  <span className="flex size-[80%] items-center justify-center rounded-full border border-gold/50 font-display text-xl text-gold-soft sm:text-2xl">
+                    {monograma}
+                  </span>
+                </motion.div>
+              </div>
+
+              <motion.div
+                initial={false}
+                animate={aberta ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+                transition={aberta ? { delay: 5, duration: 0.7, ease } : { duration: 0.2 }}
+                className="mt-10 text-center font-display text-lg leading-snug text-ink-soft sm:text-xl"
+              >
+                <p>
+                  De <span className="text-velvet">{carta.de}</span>
+                </p>
+                <p>
+                  Para <span className="text-velvet">{carta.para}</span>
+                </p>
+              </motion.div>
+
+              <div className="mt-10 text-center">
+                <button
+                  type="button"
+                  onClick={() => setAberta(false)}
+                  className="inline-flex min-h-11 items-center rounded-full border border-velvet/40 px-6 text-lg text-velvet italic transition-colors hover:bg-velvet hover:text-parchment"
+                >
+                  Guardar a carta no envelope
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </motion.div>
     </section>
   );
 }

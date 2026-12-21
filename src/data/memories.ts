@@ -149,7 +149,7 @@ export const cartoes: Cartao[] = [
     idioma: "Français",
     frase: "Tu es mon plus beau voyage.",
     traducao: "Você é a minha viagem mais bonita.",
-    recado: "Um dia a gente toma um café ali, reclamando do frio e do preço.",
+    recado: "Um dia a gente toma um café aqui, reclamando do frio e do preço.",
     para: "Pour mon amour",
     de: "avec amour, Carlos",
   },
@@ -239,11 +239,25 @@ export const estantes: { artista: Disco["artista"]; nota: string }[] = [
 ];
 
 export const carta = {
-  /** A linha de data no alto do papel de carta e no carimbo do envelope. */
+  /** A linha de data no alto do papel de carta: o dia em que começou a escrever. */
   data: "18 de dezembro de 2026",
+  /** A data no envelope fechado, embaixo do selo: o dia da entrega. */
+  entrega: "22 de dezembro de 2026",
   /** Como o envelope fechado é endereçado, embaixo do selo. */
   envelope: "Para Minha Esposa",
   saudacao: "Olá, meu amor!",
+  /**
+   * A música que toca quando a carta abre: o trecho do piano de "Perfect"
+   * que vai de "But darling, just kiss me slow" até "you look perfect
+   * tonight" (60s a 117s do vídeo original). Troque o arquivo em
+   * public/musicas/ mantendo o mesmo nome, ou mude o caminho aqui.
+   */
+  trilha: {
+    arquivo: "/musicas/perfect-carta.mp3",
+    titulo: "Perfect",
+    artista: "Ed Sheeran",
+    nota: "no piano",
+  },
   paragrafos: [
     "Hoje é dia 18/12/2026, o dia em que comecei a escrever esta cartinha, infelizmente não foi física. A semana anda bem diferente, como você sabe.",
     "Mas não é sobre isso que quero falar aqui, então vamos lá.",
@@ -307,4 +321,7 @@ export const carta = {
   /** A linha em destaque antes da assinatura; vazia, não aparece. */
   despedida: "",
   assinatura: "Carlos",
+  /** O fecho impresso no fim da carta, depois da assinatura. */
+  de: "Carlos Henrique",
+  para: "Elen Ambrosio",
 };

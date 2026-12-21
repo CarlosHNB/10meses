@@ -12,14 +12,14 @@ exatamente o formato que o GitHub Pages sabe hospedar.
 
 ## 📁 O que tem aqui
 
-| Caminho | O que é |
-| --- | --- |
-| `src/data/memories.ts` | **Arquivo único do presente**: nomes, meses, postais, músicas, carta. Edite só aqui. |
-| `public/fotos/` | As 10 fotos do casal (`mes-01.jpg` … `mes-10.jpg`) |
-| `public/musicas/` | Os .mp3 da vitrola (**ainda vazia — ver aviso abaixo**) |
-| `src/components/story/` | Um arquivo por capítulo do livro |
-| `vite.config.ts` | Config do build. O `base: "/10meses/"` é o endereço no Pages |
-| `.github/workflows/deploy.yml` | Publica sozinho a cada `git push` na `main` |
+| Caminho                        | O que é                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| `src/data/memories.ts`         | **Arquivo único do presente**: nomes, meses, postais, músicas, carta. Edite só aqui. |
+| `public/fotos/`                | As 10 fotos do casal (`mes-01.jpg` … `mes-10.jpg`)                                   |
+| `public/musicas/`              | Os .mp3 da vitrola e a música da carta (`perfect-carta.mp3`)                         |
+| `src/components/story/`        | Um arquivo por capítulo do livro                                                     |
+| `vite.config.ts`               | Config do build. O `base: "/10meses/"` é o endereço no Pages                         |
+| `.github/workflows/deploy.yml` | Publica sozinho a cada `git push` na `main`                                          |
 
 ## 🎵 Músicas da vitrola
 
@@ -38,6 +38,15 @@ cnco-3.mp3   (CNCO — Mi Medicina)           refrão 0:10 → 1:14
 ⚠️ Os arquivos têm que ficar em **`public/musicas/`**, nunca em `dist/` ou
 `dist-local/`: essas duas pastas são geradas pelo build e o conteúdo delas é
 apagado a cada geração.
+
+## 💌 A música da carta
+
+Quando o selo é aberto na página da carta, toca só o som de
+`public/musicas/perfect-carta.mp3` (o trecho de ~57 s do piano de _Perfect_,
+em loop), sem nenhum player ou vídeo na tela. O volume entra bem devagar (uns
+6 s de fade in) e, ao guardar a carta, trocar de capítulo ou fechar o livro,
+vai sumindo até pausar. O caminho e o nome da música ficam em `carta.trilha`
+dentro de `src/data/memories.ts`.
 
 ---
 
@@ -141,7 +150,7 @@ O GitHub Actions compila e publica **sozinho**. Em ~1 minuto o site atualiza.
   no campo `foto` (ex.: `foto: "/fotos/nova.jpg"`).
 - **Se renomear o repositório** (ou hospedar em outro lugar): troque
   `base: "/10meses/"` em `vite.config.ts` para `"/NOME-DO-REPO/"` e faça push.
-- **Testes:** `npm test` — *obs.:* nesta máquina o Vitest não consegue iniciar os
+- **Testes:** `npm test` — _obs.:_ nesta máquina o Vitest não consegue iniciar os
   workers (falha do ambiente, também acontece no projeto original do Lovable).
   O build e a publicação **não** dependem dele.
 - **Lint:** `npm run lint` · **Build manual:** `npm run build`

@@ -55,6 +55,11 @@ function Index() {
 
   // Each chapter is its own page; only one is on screen at a time.
   const [pagina, setPagina] = useState(0);
+  /** Capítulos que a pessoa já abriu: só esses têm o nome revelado na navegação. */
+  const [visitados, setVisitados] = useState<ReadonlySet<number>>(() => new Set([0]));
+  useEffect(() => {
+    setVisitados((v) => (v.has(pagina) ? v : new Set(v).add(pagina)));
+  }, [pagina]);
   /** A folha que está virando agora, se houver uma virada no meio. */
   const [virando, setVirando] = useState<Virar | null>(null);
   /** Onde a página estava na tela quando a virada começou (pode estar rolada). */
@@ -104,11 +109,13 @@ function Index() {
       <MemoryTree />
     </>,
     <Postcards />,
-    <Gramophone ativa={fase === "aberto" && pagina === 2} />,
-    <Letter />,
+    <Gramophone ativa={fase === "aberto" && pagina === 2 && virando?.de !== 2} />,
+    <Letter ativa={fase === "aberto" && pagina === 3 && virando?.de !== 3} />,
   ];
   const anterior = capitulos[pagina - 1];
   const proximo = capitulos[pagina + 1];
+  const anteriorConhecido = !!anterior && visitados.has(pagina - 1);
+  const proximoConhecido = !!proximo && visitados.has(pagina + 1);
   const ultima = pagina === capitulos.length - 1;
 
   const fechar = () => {
@@ -131,7 +138,7 @@ function Index() {
         />
       )}
       <div inert={fase !== "aberto"}>
-        <StoryNav pagina={pagina} onIr={ir} onFechar={fechar} />
+        <StoryNav pagina={pagina} visitados={visitados} onIr={ir} onFechar={fechar} />
         <main
           className="overflow-x-clip bg-midnight pt-24"
           onTouchStart={(e) => {
@@ -145,17 +152,26 @@ function Index() {
             if (!t || !de || document.querySelector('[role="dialog"]')) return;
             const dx = t.clientX - de.x;
             const dy = t.clientY - de.y;
-            if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) ir(pagina + (dx < 0 ? 1 : -1));
+            if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2)
+              ir(pagina + (dx < 0 ? 1 : -1));
           }}
         >
           {virando && (
-            <div aria-hidden="true" className="sombra-lombada pointer-events-none fixed inset-0 z-10" />
+            <div
+              aria-hidden="true"
+              className="sombra-lombada pointer-events-none fixed inset-0 z-10"
+            />
           )}
           {paginas.map((conteudo, i) => {
             // A folha é a página que está saindo (ao avançar) ou a que está voltando
             // (ao retroceder). Ela gira na frente, e a outra aparece por baixo.
-            const folha = virando ? (virando.sentido === 1 ? i === virando.de : i === virando.para) : false;
-            const visivel = i === pagina || (virando ? i === virando.de || i === virando.para : false);
+            const folha = virando
+              ? virando.sentido === 1
+                ? i === virando.de
+                : i === virando.para
+              : false;
+            const visivel =
+              i === pagina || (virando ? i === virando.de || i === virando.para : false);
             return (
               <div
                 key={capitulos[i]?.id ?? i}
@@ -177,7 +193,9 @@ function Index() {
                   {/* O conteúdo fica no ponto em que a pessoa estava lendo, sem transform. */}
                   <div
                     style={
-                      folha ? { position: "absolute", top: deslocamento.current, left: 0, right: 0 } : undefined
+                      folha
+                        ? { position: "absolute", top: deslocamento.current, left: 0, right: 0 }
+                        : undefined
                     }
                   >
                     {conteudo}
@@ -189,7 +207,10 @@ function Index() {
                       aria-hidden="true"
                       className="verso-folha shadow-storybook absolute inset-0 [transform:rotateY(180deg)] backface-hidden"
                     />
-                    <div aria-hidden="true" className="dobra-folha pointer-events-none absolute inset-0" />
+                    <div
+                      aria-hidden="true"
+                      className="dobra-folha pointer-events-none absolute inset-0"
+                    />
                     <div
                       aria-hidden="true"
                       className="borda-folha pointer-events-none absolute inset-y-0 right-0 w-2"
@@ -200,7 +221,9 @@ function Index() {
             );
           })}
         </main>
-        <footer className={`bg-midnight-deep px-4 pt-10 pb-28 text-center ${ultima ? "" : "hidden"}`}>
+        <footer
+          className={`bg-midnight-deep px-4 pt-10 pb-28 text-center ${ultima ? "" : "hidden"}`}
+        >
           <p className="font-script text-3xl text-gold">{casal.rodape.titulo}</p>
           <p className="mt-1 text-base text-parchment/70 italic">
             {casal.rodape.frase} · de {casal.inicio} {casal.rodape.paraSempre}
@@ -227,7 +250,11 @@ function Index() {
               className="group flex min-h-11 min-w-0 cursor-pointer items-center gap-1 justify-self-start rounded-full px-3 text-parchment/85 transition-colors hover:bg-gold/15 hover:text-gold disabled:invisible"
             >
               <ChevronLeft aria-hidden="true" className="size-5 shrink-0 text-gold" />
-              <span className="truncate text-base italic opacity-55 blur-[5px] transition-[filter,opacity] duration-500 ease-out select-none group-hover:opacity-100 group-hover:blur-none group-focus-visible:opacity-100 group-focus-visible:blur-none group-active:opacity-100 group-active:blur-none">
+              <span
+                className={`truncate text-base italic transition-[filter,opacity] duration-500 ease-out select-none ${
+                  anteriorConhecido ? "opacity-100" : "opacity-55 blur-[5px]"
+                }`}
+              >
                 {anterior?.nome}
               </span>
             </button>
@@ -241,7 +268,11 @@ function Index() {
               aria-label={proximo ? `Próximo capítulo: ${proximo.nome}` : "Próximo capítulo"}
               className="group flex min-h-11 min-w-0 cursor-pointer items-center gap-1 justify-self-end rounded-full px-3 text-parchment/85 transition-colors hover:bg-gold/15 hover:text-gold disabled:invisible"
             >
-              <span className="truncate text-base italic opacity-55 blur-[5px] transition-[filter,opacity] duration-500 ease-out select-none group-hover:opacity-100 group-hover:blur-none group-focus-visible:opacity-100 group-focus-visible:blur-none group-active:opacity-100 group-active:blur-none">
+              <span
+                className={`truncate text-base italic transition-[filter,opacity] duration-500 ease-out select-none ${
+                  proximoConhecido ? "opacity-100" : "opacity-55 blur-[5px]"
+                }`}
+              >
                 {proximo?.nome}
               </span>
               <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-gold" />

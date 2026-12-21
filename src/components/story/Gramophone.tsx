@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Pause, Play } from "lucide-react";
 import gramophone from "@/assets/gramophone.jpg";
@@ -21,7 +21,11 @@ function trecho(disco: Disco): [number, number] {
   return [emSegundos(disco.refrao[0]), emSegundos(disco.refrao[1])];
 }
 
-/** Segundos finais do refrão em que o volume vai baixando. */
+/** Volume do refrão na vitrola: mais baixo que o arquivo original. */
+const volumeDoRefrao = 0.35;
+
+/** Segundos de subida no começo do refrão e de descida no fim. */
+const entrada = 1.8;
 const esmaecer = 1.5;
 
 const notas = [
@@ -37,21 +41,75 @@ export function Gramophone({ ativa }: { ativa: boolean }) {
   const [progresso, setProgresso] = useState(0);
   const audio = useRef<HTMLAudioElement>(null);
   const aoCarregar = useRef<(() => void) | null>(null);
+  const saidaRef = useRef<number | null>(null);
+  const relogioSaida = useRef<number | null>(null);
+  const saindo = useRef(false);
 
-  // Leaving the chapter (or closing the book) lifts the needle.
+  /** Abaixa o volume antes de pausar, para a música não cortar seca ao trocar de página. */
+  const desvanecer = useCallback(() => {
+    const a = audio.current;
+    if (!a) return;
+    if (saidaRef.current) cancelAnimationFrame(saidaRef.current);
+    if (relogioSaida.current) window.clearTimeout(relogioSaida.current);
+    saidaRef.current = null;
+    relogioSaida.current = null;
+    if (a.paused) {
+      saindo.current = false;
+      return;
+    }
+    saindo.current = true;
+    const de = a.volume;
+    const inicio = performance.now();
+    const duracao = 1600;
+    let encerrado = false;
+    const encerrar = () => {
+      if (encerrado) return;
+      encerrado = true;
+      if (saidaRef.current) cancelAnimationFrame(saidaRef.current);
+      if (relogioSaida.current) window.clearTimeout(relogioSaida.current);
+      saidaRef.current = null;
+      relogioSaida.current = null;
+      saindo.current = false;
+      a.volume = 0;
+      a.pause();
+    };
+    const passo = (agora: number) => {
+      const p = Math.min(1, Math.max(0, (agora - inicio) / duracao));
+      const suave = p * p * (3 - 2 * p);
+      a.volume = de * (1 - suave);
+      if (p < 1) saidaRef.current = requestAnimationFrame(passo);
+      else encerrar();
+    };
+    saidaRef.current = requestAnimationFrame(passo);
+    relogioSaida.current = window.setTimeout(encerrar, duracao + 90);
+  }, []);
+
+  // Leaving the chapter (or closing the book) lets the chorus fade out before pausing.
   useEffect(() => {
-    if (!ativa) audio.current?.pause();
-  }, [ativa]);
+    if (!ativa) desvanecer();
+  }, [ativa, desvanecer]);
+
+  useEffect(() => {
+    return () => {
+      if (saidaRef.current) cancelAnimationFrame(saidaRef.current);
+      if (relogioSaida.current) window.clearTimeout(relogioSaida.current);
+    };
+  }, []);
 
   const tocar = (disco: Disco) => {
     const a = audio.current;
     if (!a) return;
+    if (saidaRef.current) cancelAnimationFrame(saidaRef.current);
+    if (relogioSaida.current) window.clearTimeout(relogioSaida.current);
+    saidaRef.current = null;
+    relogioSaida.current = null;
+    saindo.current = false;
     const [inicio, fim] = trecho(disco);
     setSemArquivo(false);
     if (aoCarregar.current) a.removeEventListener("loadedmetadata", aoCarregar.current);
     const comecar = () => {
       a.currentTime = inicioDoToque(a.currentTime, inicio, fim);
-      a.volume = 1;
+      a.volume = 0;
       void a.play().catch(() => {});
     };
     if (a.dataset["disco"] !== disco.id || a.readyState < 1) {
@@ -70,13 +128,18 @@ export function Gramophone({ ativa }: { ativa: boolean }) {
     const a = audio.current;
     if (!a || !atual) return;
     const [inicio, fim] = trecho(atual);
-    if (a.currentTime >= fim) {
-      a.pause();
-      a.currentTime = inicio;
-      setProgresso(0);
-      return;
+    if (!saindo.current && !a.paused) {
+      if (a.currentTime >= fim) {
+        a.volume = 0;
+        a.pause();
+        a.currentTime = inicio;
+        setProgresso(0);
+        return;
+      }
+      const subindo = Math.min(1, Math.max(0, (a.currentTime - inicio) / entrada));
+      const descendo = Math.min(1, Math.max(0, (fim - a.currentTime) / esmaecer));
+      a.volume = volumeDoRefrao * Math.min(subindo, descendo);
     }
-    a.volume = Math.min(1, Math.max(0, (fim - a.currentTime) / esmaecer));
     setProgresso(andamento(a.currentTime, inicio, fim));
   };
 
@@ -133,9 +196,7 @@ export function Gramophone({ ativa }: { ativa: boolean }) {
         </motion.div>
 
         {atual && (
-          <div
-            className="grid items-center gap-8 border-t border-velvet/25 pt-8 sm:grid-cols-[auto_minmax(0,1fr)]"
-          >
+          <div className="grid items-center gap-8 border-t border-velvet/25 pt-8 sm:grid-cols-[auto_minmax(0,1fr)]">
             <div className="relative mx-auto size-56 sm:size-64">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -148,7 +209,8 @@ export function Gramophone({ ativa }: { ativa: boolean }) {
                 >
                   <div
                     style={{ animationPlayState: tocando ? "running" : "paused" }}
-                    className="vinyl-grooves spin-record flex size-full items-center justify-center rounded-full shadow-storybook">
+                    className="vinyl-grooves spin-record flex size-full items-center justify-center rounded-full shadow-storybook"
+                  >
                     <span
                       className={`flex size-[38%] items-center justify-center rounded-full ${rotuloDe(atual.artista)}`}
                     >

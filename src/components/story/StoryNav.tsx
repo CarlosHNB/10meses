@@ -4,10 +4,12 @@ import { capitulos } from "./capitulos";
 
 export function StoryNav({
   pagina,
+  visitados,
   onIr,
   onFechar,
 }: {
   pagina: number;
+  visitados: ReadonlySet<number>;
   onIr: (pagina: number) => void;
   onFechar: () => void;
 }) {
@@ -37,6 +39,7 @@ export function StoryNav({
         <ul className="flex items-center gap-1 sm:gap-2">
           {capitulos.map((c, i) => {
             const aqui = pagina === i;
+            const conhecido = aqui || visitados.has(i);
             return (
               <li key={c.id}>
                 <button
@@ -47,11 +50,11 @@ export function StoryNav({
                   className={`group flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 transition-colors hover:bg-gold/15 hover:text-gold ${aqui ? "bg-gold/15 text-gold" : "text-parchment/85"}`}
                 >
                   <span className="font-display text-base text-gold">{c.numero}</span>
-                  {/* Os nomes ficam enevoados de propósito: dá um suspense, e
-                      o texto limpa no hover, no foco do teclado e no toque. */}
+                  {/* Os nomes ficam enevoados até o capítulo ser visitado, sem limpar no
+                      hover: a surpresa de cada seção só aparece quando ela é aberta. */}
                   <span
-                    className={`hidden text-base italic transition-[filter,opacity] duration-500 ease-out select-none group-hover:opacity-100 group-hover:blur-none group-focus-visible:opacity-100 group-focus-visible:blur-none group-active:opacity-100 group-active:blur-none md:inline ${
-                      aqui ? "opacity-100" : "opacity-55 blur-[5px]"
+                    className={`hidden text-base italic transition-[filter,opacity] duration-500 ease-out select-none md:inline ${
+                      conhecido ? "opacity-100" : "opacity-55 blur-[5px]"
                     }`}
                   >
                     {c.nome}
