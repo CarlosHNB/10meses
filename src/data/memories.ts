@@ -318,10 +318,9 @@ export const carta = {
     "Se for com você, eu vou.",
     "Eu te amo muito, minha bbzinha. ❤️",
   ],
-  /** A linha em destaque antes da assinatura; vazia, não aparece. */
+  /** A linha em destaque antes do fecho; vazia, não aparece. */
   despedida: "",
-  assinatura: "Carlos",
-  /** O fecho impresso no fim da carta, depois da assinatura. */
+  /** O fecho manuscrito no fim da carta, no mesmo traço da assinatura. */
   de: "Carlos Henrique",
   para: "Elen Ambrosio",
 };

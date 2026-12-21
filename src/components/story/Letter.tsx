@@ -375,11 +375,16 @@ export function Letter({ ativa }: { ativa: boolean }) {
 
               <div className="mt-8 flex items-end justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="font-script text-4xl text-velvet sm:text-5xl">{carta.assinatura}</p>
+                  <p className="font-script text-[1.35rem] leading-snug text-velvet sm:text-4xl">
+                    De {carta.de}
+                  </p>
+                  <p className="font-script text-[1.35rem] leading-snug text-velvet sm:text-4xl">
+                    Para {carta.para}
+                  </p>
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 200 20"
-                    className="mt-1 h-4 w-44 text-velvet sm:w-56"
+                    className="mt-1 h-4 w-52 text-velvet sm:w-72"
                     fill="none"
                   >
                     <motion.path
@@ -413,20 +418,6 @@ export function Letter({ ativa }: { ativa: boolean }) {
                   </span>
                 </motion.div>
               </div>
-
-              <motion.div
-                initial={false}
-                animate={aberta ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-                transition={aberta ? { delay: 5, duration: 0.7, ease } : { duration: 0.2 }}
-                className="mt-10 text-center font-display text-lg leading-snug text-ink-soft sm:text-xl"
-              >
-                <p>
-                  De <span className="text-velvet">{carta.de}</span>
-                </p>
-                <p>
-                  Para <span className="text-velvet">{carta.para}</span>
-                </p>
-              </motion.div>
 
               <div className="mt-10 text-center">
                 <button
